@@ -1,7 +1,7 @@
 /**
- * @partitura/sdk — SDK for building Partitura plugins
+ * @partitura/sdk — SDK for building Partitura plugins and accessing Partitura's API
  *
- * Three entry points:
+ * Four entry points:
  *
  * 1. Server-side (MCP tool servers):
  *    import { createMCPServer, defineTools, PluginContext } from '@partitura/sdk';
@@ -10,7 +10,10 @@
  *    import { createStage } from '@partitura/sdk/stage';
  *    import { createSettingsPanel } from '@partitura/sdk/settings';
  *
- * 3. Types only (plugin.yaml authoring):
+ * 3. Gateway API (access hosted models):
+ *    import { Partitura } from '@partitura/sdk/gateway';
+ *
+ * 4. Types only (plugin.yaml authoring):
  *    import type { PluginManifest, SectionContribution } from '@partitura/sdk/types';
  */
 
@@ -22,10 +25,47 @@ export { PluginContext } from './context.js';
 export { createStage, type Stage, type StageMessage, type ToolResultMessage } from './stage.js';
 export { createSettingsPanel, type SettingsPanel } from './settings.js';
 
+// Gateway API
+export { Partitura, resolveModel } from './gateway/client.js';
+export { Agent } from './gateway/agent.js';
+export { VoiceSession } from './gateway/voice.js';
+export {
+  PartituraError,
+  AuthenticationError,
+  AuthorizationError,
+  InsufficientCreditsError,
+  RateLimitError,
+  ModelNotFoundError,
+  ValidationError,
+  NetworkError,
+  VoiceError,
+  ToolExecutionError,
+  TimeoutError,
+} from './gateway/errors.js';
+export type {
+  ClientOptions,
+  CreditBalance,
+  ModelIdentifier,
+  ResolvedModel,
+  ChatOptions,
+  ChatResponse,
+  ChatStream,
+  UsageStats,
+  StreamChunk,
+  VoiceOptions,
+  VoiceSessionState,
+  VADConfig,
+  Message,
+  ToolCall,
+} from './gateway/types.js';
+
 // API types (for WebView content using Partitura.api)
 export type {
   PartituraAPI, PartituraAgentsAPI, PartituraMessagesAPI, PartituraUIAPI, PartituraConfigAPI,
-  Agent, AgentCreateOptions, ChatMessage, FetchResponse,
+  Agent as PartituraAgentAPI,
+  AgentCreateOptions,
+  ChatMessage,
+  FetchResponse,
 } from './api.js';
 
 // Manifest types (for plugin.yaml authoring and tooling)
@@ -44,3 +84,4 @@ export type {
   ChatInputReplacementContribution, KeybindingContribution,
   BuiltinEndpoint,
 } from './types.js';
+

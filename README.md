@@ -1,6 +1,6 @@
-# @partitura/sdk
+# Partitura SDK
 
-SDK for building [Partitura](https://www.partitura-ai.com) plugins.
+SDK for building [Partitura](https://www.partitura-ai.com) plugins and accessing hosted models.
 
 ## Install
 
@@ -8,9 +8,34 @@ SDK for building [Partitura](https://www.partitura-ai.com) plugins.
 npm install @partitura/sdk
 ```
 
-## Three Entry Points
+## Four Entry Points
 
-### 1. MCP Tool Servers (server-side)
+### 1. Gateway API (NEW in v3)
+
+Access Partitura's unified API for hosted models with automatic credit management, conversation memory, and real-time voice support.
+
+```typescript
+import { Partitura } from '@partitura/sdk/gateway'
+
+const partitura = new Partitura({
+  token: process.env.PARTITURA_TOKEN
+})
+
+// Simple chat
+const response = await partitura.chat("What is the meaning of life?")
+
+// Create an agent with memory
+const agent = partitura.agent({
+  model: 'claude-3-5-sonnet',
+  system: 'You are a helpful assistant.',
+  memory: true
+})
+
+await agent.chat("My name is John")
+const response = await agent.chat("What's my name?")  // Remembers!
+```
+
+### 2. MCP Tool Servers (server-side)
 
 Build custom tools that AI agents can use:
 
@@ -42,7 +67,7 @@ defineTools(server, {
 server.start();
 ```
 
-### 2. WebView Stages (client-side)
+### 3. WebView Stages (client-side)
 
 Communicate with Partitura from stage HTML:
 
@@ -64,7 +89,7 @@ Communicate with Partitura from stage HTML:
 </script>
 ```
 
-### 3. Extended API (client-side, v2)
+### 4. Extended API (client-side, v2)
 
 For view replacements and rich plugin WebViews:
 
@@ -81,6 +106,51 @@ const value = await Partitura.api.config.get('api_key');
 
 // Generic backend proxy
 const res = await Partitura.api.fetch('/management/agents');
+```
+
+## Gateway API Examples
+
+### Real-time Voice
+
+```typescript
+const voice = partitura.voice({
+  model: 'gemini-3.1-flash-live',
+  voice: 'Charon'
+})
+
+voice.on('speech', (text) => console.log('Agent:', text))
+voice.on('user-speech', (text) => console.log('User:', text))
+
+await voice.connect()
+await voice.say('Tell me about Partitura')
+```
+
+### Tool Use
+
+```typescript
+const agent = partitura.agent({
+  model: 'claude-3-5-sonnet',
+  tools: [{
+    name: 'calculate',
+    description: 'Calculate math',
+    inputSchema: {
+      type: 'object',
+      properties: { expr: { type: 'string' } }
+    }
+  }]
+})
+
+const response = await agent.chat("What is 2 + 2?")
+```
+
+### Streaming
+
+```typescript
+const stream = await agent.chatStream('Write a story')
+
+for await (const chunk of stream) {
+  process.stdout.write(chunk.text)
+}
 ```
 
 ## Type-Safe Plugin Manifests

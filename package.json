@@ -1,7 +1,7 @@
 {
   "name": "@partitura/sdk",
-  "version": "2.0.0",
-  "description": "SDK for building Partitura plugins — MCP tool servers, WebView stages, settings panels, and manifest types",
+  "version": "3.0.0",
+  "description": "SDK for building Partitura plugins and accessing hosted models — MCP tool servers, WebView stages, settings panels, and the Gateway API for unified LLM access",
   "type": "module",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
@@ -9,6 +9,10 @@
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
+    },
+    "./gateway": {
+      "types": "./dist/gateway/index.d.ts",
+      "import": "./dist/gateway/index.js"
     },
     "./mcp": {
       "types": "./dist/mcp.d.ts",
@@ -48,6 +52,7 @@
     "@modelcontextprotocol/sdk": "^1.0.0"
   },
   "devDependencies": {
+    "@types/node": "^22.19.17",
     "typescript": "^5.5.0"
   },
   "license": "MIT",
